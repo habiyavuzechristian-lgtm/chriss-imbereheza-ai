@@ -3,7 +3,7 @@ import os, json, random, http.server, socketserver, urllib.parse
 APP_NAME = "Chriss ImbereHeza AI"
 CREATOR_NAME = "Chriss"
 
-HTML = """<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{app_name}</title>
+HTML = """<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{app_name}</title><meta name="google-site-verification" content="OMQJb8AuP_9e2YD2bxEaikkvSXW3-g2Xl2fDC4os3zw" />
 <style>
   body {{ font-family: Arial, sans-serif; background: #eef6f0; margin: 0; padding: 15px; color: #1b3b2b; }}
   .box {{ max-width: 720px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }}
@@ -62,7 +62,7 @@ function scanLeaf(e) {{
     const c = document.createElement('canvas'); c.width = 50; c.height = 50; const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 50, 50);
     const d = ctx.getImageData(0, 0, 50, 50).data; let r = 0, g = 0; for (let i = 0; i < d.length; i += 4) {{ r += d[i]; g += d[i+1]; }}
     const b = document.getElementById('leafRes'); b.style.display = 'block'; const ok = g > r * 1.12;
-    const m = ok ? (isRw ? '🌿 IGIHUNGWA KIMEZE NEZA!' : '🌿 HEALTHY CROP: Strong green leaf!') : (isRw ? '🍂 ICYITONDERWA: Hari amabara y\\'umuhondo!' : '🍂 CROP STRESS: Yellowing detected!');
+    const m = ok ? (isRw ? '🌿 IGIHINGWA KIMEZE NEZA!' : '🌿 HEALTHY CROP: Strong green leaf!') : (isRw ? '🍂 ICYITONDERWA: Hari amabara y\\'umuhondo!' : '🍂 CROP STRESS: Yellowing detected!');
     b.className = ok ? 'res safe' : 'res warn'; b.innerText = m; notifyAll(isRw ? "🌱 Igihingwa" : "🌱 Crop Check", m);
   }}; img.src = URL.createObjectURL(f);
 }}
@@ -88,14 +88,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             box = f'<div class="res safe">{m}</div>'
         elif risk < 80:
             m = f"⚠️ ITANGAZO muri {dist} ({risk:.1f}/100): Ibyago by\'ikirere! Siba imiferege." if is_rw else f"⚠️ WARNING in {dist} ({risk:.1f}/100): Extreme weather risk! Clear drains."
-            box, js_msg = f'<div class="res warn">{m}</div>', repr(m)
+            box = f'<div class="res warn">{m}</div>'
         else:
-            m = f"🚨 AKAGA GAKOMEYE muri {dist} ({risk:.1f}/100): Ibiza bikomeye! Nimuve ahahanamye!" if is_rw else f"🚨 HIGH DANGER in {dist} ({risk:.1f}/100): Severe hazard! Evacuate steep slopes!"
-            box, js_msg = f'<div class="res danger">{m}</div>', repr(m)
-        out = HTML.format(app_name=APP_NAME, lang="rw" if is_rw else "en", next_lang="en" if is_rw else "rw", l_btn="English" if is_rw else "Kinyarwanda", n_btn="Fungura Iburira" if is_rw else "Enable Alerts", sub_txt=f"Byakozwe na {CREATOR_NAME}" if is_rw else f"Created by {CREATOR_NAME}", auto_init="Igenzura ryikora rirakora..." if is_rw else "Auto-Monitor Active...", w_title="⛈️ 1. Isuzuma ry'Ikirere" if is_rw else "⛈️ 1. Weather & Climate Risk Predictor", d_lbl="Akarere:" if is_rw else "District:", r_lbl="Imvura (mm):" if is_rw else "Rainfall (mm):", w_lbl="Umuyaga (km/h):" if is_rw else "Wind Speed (km/h):", m_lbl="Ubuhehere (%):" if is_rw else "Soil Moisture (%):", t_lbl="Ubushyuhe (°C):" if is_rw else "Temp (°C):", s_lbl="Umuhanamo (°):" if is_rw else "Hill Slope (°):", go_btn="Suzuma Ibyago" if is_rw else "Analyze Risk", c_title="🌱 2. Isuzuma ry'Ibihingwa" if is_rw else "🌱 2. Offline Crop Leaf Scanner", c_desc="Shyiraho ifoto y'ikibabi:" if is_rw else "Upload a leaf photo:", rain=rain, wind=wind, moisture=moist, temp=temp, slope=slope, alert_box=box, js_msg=js_msg)
-        self.send_response(200); self.send_header("Content-type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(out.encode("utf-8"))
-
-PORT = int(os.environ.get("PORT", 8000))
-print(f"🌍 Starting {APP_NAME} on port {PORT} ...")
-with socketserver.TCPServer(("0.0.0.0", PORT), Handler) as httpd: httpd.serve_forever()
-<meta name="google-site-verification" content="OMQJb8AuP_9e2YD2bxEaikkvSXW3-g2Xl2fDC4os3zw" />
+            m = f"🚨 AKAGA GAKOMEYE muri {dist} ({risk:.1f}/100): Ibyago by\'inkangu n\'imyuzure! Nimuve ahahanamye." if is_rw else f"🚨 HIGH DANGER in {dist} ({risk:.1f}/100): Flood/Landslide threat! Evacuate steep slopes."
+            box = f'<div class="res danger">{m}</div>'
+            js_msg = json.dumps(m)
+        page = HTML.format(
+            app_name=APP_NAME, lang="rw" if is_rw else "en", next_lang="en" if is_rw else "rw",
+            n_btn="Fungura Iburira" if is_rw else "Enable Alerts", l_btn="English" if is_rw else "Kinyarwanda",
+            sub_txt=f"Byakozwe na {CREATOR_NAME} | Iburira ry'Ibiza n'Ubuhinzi" if is_rw else f"Created by {CREATOR_NAME} | Low-Energy Edge AI for Climate & Farming",
+            auto_init="Irimo guhuza n'ibyuma bipima..." if is_rw else "Connecting to live district sensors...",
+            w_title="⛈️ Isuzuma ry'Ikirere n'Ibiza" if is_rw else "⛈️ 1. AI Weather & Disaster Early Warning",
+            d_lbl="Akarere:" if is_rw else "District:", r_lbl="Imvura (mm):" if is_rw else "Rainfall (mm):",
+            w_lbl="Umuyaga (km/h):" if is_rw else "Wind (km/h):", m_lbl="Ubuhehere (%):" if is_rw else "Soil Wetness (%):",
+            t_lbl="Ubushyuhe (°C):" if is_rw else "Temp (°C):", s_lbl="Umuhanamo (deg):" if is_rw else "Hill Slope (deg):",
+            go_btn="Suzuma Ibiza" if is_rw else "Run AI Risk Prediction",
+            c_title="🌱 Isuzuma ry'Ibihingwa" if is_rw else "🌱 2. Offline Crop Leaf Doctor",
+            c_desc="Shyiraho ifoto y'ikibabi:" if is_rw else "Upload a leaf photo to scan green chlorophyll vs. yellow stress:",
+            rain=rain, wind=wind, moisture=moist, temp=temp, slope=slope, alert_box=box, js_msg=js_msg
+        )
