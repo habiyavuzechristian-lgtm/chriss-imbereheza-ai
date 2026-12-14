@@ -98,3 +98,4 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 PORT = int(os.environ.get("PORT", 8000))
 print(f"🌍 Starting {APP_NAME} on port {PORT} ...")
 with socketserver.TCPServer(("0.0.0.0", PORT), Handler) as httpd: httpd.serve_forever()
+<meta name="google-site-verification" content="OMQJb8AuP_9e2YD2bxEaikkvSXW3-g2Xl2fDC4os3zw" />
